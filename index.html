@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجري العام | منظم التوابل</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f4f5; color: #111; }
+    header { background: #111; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .delivery-note { background: #fef3c7; color: #78350f; padding: 10px 16px; font-size: 0.9rem; font-weight: bold; border-bottom: 1px solid #fde68a; }
+    .container { max-width: 520px; margin: 16px auto; padding: 0 16px 32px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #e4e4e7; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .main-img { width: 100%; height: 280px; object-fit: cover; border-radius: 10px; background: #eee; }
+    .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .thumbs img { width: 100%; height: 68px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+    .thumbs img.active { border-color: #111; }
+    h1 { font-size: 1.2rem; margin: 14px 0 6px; }
+    .desc { font-size: 0.92rem; color: #52525b; margin-bottom: 12px; line-height: 1.5; }
+    .offers { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 0.95rem; }
+    .offers div { margin: 4px 0; font-weight: bold; }
+    .price-now { color: #16a34a; font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
+    .qty-box { display: flex; gap: 8px; margin-bottom: 14px; }
+    .qty-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #d4d4d8; background: #fff; font-weight: bold; cursor: pointer; }
+    .qty-btn.active { background: #111; color: #fff; border-color: #111; }
+    .form-box { border-top: 1px solid #e4e4e7; padding-top: 14px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 4px; }
+    .field input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #d4d4d8; font-size: 0.95rem; }
+    .order-btn { width: 100%; background: #16a34a; color: #fff; border: 0; padding: 13px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 4px; }
+    .err { margin-top: 8px; font-size: 0.88rem; color: #dc2626; font-weight: bold; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>متجري العام</strong>
+    <span>منزل ومطبخ</span>
+  </header>
+
+  <div class="delivery-note">
+    التوصيل متوفر داخل دائرة عشّاشة فقط.
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <img id="mainImg" class="main-img" src="Screenshot_20261215_202500_Instagram.jpg" alt="منظم التوابل" />
+
+      <div class="thumbs" id="thumbs">
+        <img class="active" src="Screenshot_20261215_202500_Instagram.jpg" onclick="changeImg(this)" alt="صورة 1" />
+        <img src="Screenshot_20261215_202335_Instagram.jpg" onclick="changeImg(this)" alt="صورة 2" />
+        <img src="Screenshot_20261215_202436_Instagram.jpg" onclick="changeImg(this)" alt="صورة 3" />
+        <img src="Screenshot_20261215_202415_Instagram.jpg" onclick="changeImg(this)" alt="صورة 4" />
+      </div>
+
+      <h1>منظم توابل دوّار متعدد القوارير</h1>
+      <p class="desc">
+        منظم عملي للتوابل مع قمع وملصقات للتسمية. التوصيل داخل دائرة عشّاشة فقط.
+      </p>
+
+      <div class="offers">
+        <div>حبة واحدة: 170 ألف</div>
+        <div>حبتان (2): 280 ألف</div>
+      </div>
+
+      <div class="price-now" id="selectedPrice">المختار: حبة واحدة — 170 ألف</div>
+
+      <div class="qty-box">
+        <button type="button" class="qty-btn active" id="btn1" onclick="setQty(1)">حبة (170 ألف)</button>
+        <button type="button" class="qty-btn" id="btn2" onclick="setQty(2)">حبتان (280 ألف)</button>
+      </div>
+
+      <div class="form-box">
+        <div class="field">
+          <label for="custName">الاسم الكامل</label>
+          <input type="text" id="custName" placeholder="اكتب اسمك الكامل" />
+        </div>
+        <div class="field">
+          <label for="custPhone">رقم الهاتف</label>
+          <input type="tel" id="custPhone" placeholder="مثال: 06XXXXXXXX" />
+        </div>
+        <div class="field">
+          <label for="custAddress">العنوان (داخل دائرة عشّاشة فقط)</label>
+          <input type="text" id="custAddress" placeholder="الحي أو القرية أو الدوار داخل دائرة عشّاشة" />
+        </div>
+
+        <button type="button" class="order-btn" onclick="sendWhatsAppOrder()">اطلب الآن عبر واتساب</button>
+        <div class="err" id="errMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "213777325625";
+    let qty = 1;
+
+    function changeImg(el) {
+      document.getElementById("mainImg").src = el.src;
+      document.querySelectorAll("#thumbs img").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function setQty(n) {
+      qty = n;
+      document.getElementById("btn1").classList.toggle("active", n === 1);
+      document.getElementById("btn2").classList.toggle("active", n === 2);
+      document.getElementById("selectedPrice").textContent =
+        n === 1 ? "المختار: حبة واحدة — 170 ألف" : "المختار: حبتان — 280 ألف";
+    }
+
+    function sendWhatsAppOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const err = document.getElementById("errMsg");
+
+      if (!name || !phone || !address) {
+        err.style.display = "block";
+        err.textContent = "يرجى ملء الاسم، رقم الهاتف، والعنوان داخل دائرة عشّاشة.";
+        return;
+      }
+
+      err.style.display = "none";
+      const offerText = qty === 1 ? "حبة واحدة (170 ألف)" : "حبتان (280 ألف)";
+      const text =
+        "طلب جديد من المتجر:%0A" +
+        "المنتج: منظم توابل دوّار متعدد القوارير%0A" +
+        "الكمية والسعر: " + offerText + "%0A" +
+        "الاسم: " + encodeURIComponent(name) + "%0A" +
+        "رقم الهاتف: " + encodeURIComponent(phone) + "%0A" +
+        "العنوان (دائرة عشّاشة): " + encodeURIComponent(address);
+
+      const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + text;
+      window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
