@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجري العام</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f5; color: #111; }
+    header { background: #111; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .cart { background: #2563eb; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: bold; }
+    .cats { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #fff; }
+    .cats button { border: 1px solid #ccc; background: #fff; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    .cats button.active { background: #111; color: #fff; border-color: #111; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px; }
+    .card { background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #e5e5e5; }
+    .price { color: #16a34a; font-weight: bold; margin: 8px 0; }
+    .add { width: 100%; background: #111; color: #fff; border: 0; padding: 8px; border-radius: 8px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>متجري العام</strong>
+    <button class="cart" id="cart">السلة (0)</button>
+  </header>
+
+  <div class="cats" id="cats">
+    <button class="active" data-c="الكل">الكل</button>
+    <button data-c="إلكترونيات">إلكترونيات</button>
+    <button data-c="منزل">منزل</button>
+    <button data-c="رياضة">رياضة</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const items = [
+      { n: "سماعة لاسلكية", c: "إلكترونيات", p: "2,800 د.ج" },
+      { n: "حامل هاتف", c: "إلكترونيات", p: "1,200 د.ج" },
+      { n: "منظم مطبخ", c: "منزل", p: "1,650 د.ج" },
+      { n: "حبل قفز رياضي", c: "رياضة", p: "1,100 د.ج" }
+    ];
+    let cat = "الكل", count = 0;
+    const grid = document.getElementById("grid");
+
+    function draw() {
+      grid.innerHTML = items
+        .filter(x => cat === "الكل" || x.c === cat)
+        .map(x => `
+          <div class="card">
+            <small>${x.c}</small>
+            <div><strong>${x.n}</strong></div>
+            <div class="price">${x.p}</div>
+            <button class="add" onclick="add()">أضف للسلة</button>
+          </div>
+        `).join("");
+    }
+    function add() {
+      count++;
+      document.getElementById("cart").textContent = `السلة (${count})`;
+    }
+    document.getElementById("cats").onclick = e => {
+      if (!e.target.dataset.c) return;
+      document.querySelectorAll("#cats button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      cat = e.target.dataset.c;
+      draw();
+    };
+    draw();
+  </script>
+</body>
+</html>
